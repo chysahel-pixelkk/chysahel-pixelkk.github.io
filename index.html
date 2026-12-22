@@ -3,75 +3,244 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>সাহেলের খাতা</title>
-<meta name="claude:search" content="A Bangla personal journal website styled like a ruled notebook. Readers browse thoughts, poems, stories and travel writing by category, search, and open each piece. Also a diary or writing blog.">
-<link href="https://fonts.googleapis.com/css2?family=Galada&family=Tiro+Bangla&display=swap" rel="stylesheet">
+<title>মনের জানালা</title>
+<meta name="claude:search" content="A retro vintage Bangla journal website with a book cover, a tappable table of contents, chapters of poems, stories, travel writing and quotes, and an admin desk for writing and design. Also a diary or writing blog.">
+<link id="gf" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&family=Galada&display=swap">
 <style>
-:root{--bg:#e9e1cf;--paper:#fbf7ec;--ink:#2b2a33;--soft:#726b60;--line:#d8d3c4;--red:#a8432f}
-@media (prefers-color-scheme:dark){:root{--bg:#17161a;--paper:#222127;--ink:#ece6d8;--soft:#a49d90;--line:#36343c;--red:#e0876f}}
+:root{--bg:#3b2a1e;--paper:#f1e6cc;--ink:#35281c;--accent:#8c2f1f;--body:"Tiro Bangla";--head:"Galada";--size:18px}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/32px "Tiro Bangla",serif;padding:16px}
-main{max-width:660px;margin:auto;background:var(--paper);border-radius:4px 14px 14px 4px;box-shadow:0 8px 28px #0003;padding:24px 20px 40px 40px;position:relative;min-height:90vh}
-main::before{content:"";position:absolute;top:0;bottom:0;left:24px;width:2px;background:var(--red);opacity:.45}
-h1{font:44px/1.3 Galada,cursive;margin:0;color:var(--red)}
-h1 a{color:inherit;text-decoration:none}
-.tag{margin:0;color:var(--soft)}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 12px}
-button,input{font:16px "Tiro Bangla",serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:20px;padding:6px 14px}
-button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-input{width:100%}
-.item{display:block;color:inherit;text-decoration:none;padding:16px 0;border-bottom:1px solid var(--line)}
-.item h2,article h2{margin:0;font-size:24px;line-height:36px;font-weight:400}
-.meta{font-size:14px;color:var(--soft)}
-.item p{margin:4px 0 0;color:var(--soft)}
-article p{white-space:pre-wrap;margin:0 0 32px}
-article .body{margin-top:24px;background:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px)}
-a.back{color:var(--red)}
-footer{margin-top:40px;font-size:15px;color:var(--soft)}
+body{margin:0;min-height:100vh;background:var(--bg) repeating-linear-gradient(95deg,#0000 0 6px,#0000001a 6px 8px);color:var(--ink);font:var(--size)/1.8 var(--body),serif;padding:10px}
+body.night{--paper:#26201a!important;--ink:#e8dabb!important;--accent:#d9825f!important;--bg:#100c09!important}
+.page{max-width:640px;margin:auto;min-height:calc(100vh - 80px);background:var(--paper) radial-gradient(ellipse at center,#0000 55%,#6b451f38);border-radius:3px 12px 12px 3px;box-shadow:inset 12px 0 18px -12px #0009,0 10px 30px #0008,4px 4px 0 -1px #d8c79f;padding:28px 22px 40px 28px;animation:turn .45s ease;transform-origin:left;overflow-wrap:anywhere}
+@keyframes turn{from{transform:perspective(1200px) rotateY(-18deg);opacity:.2}}
+@media (prefers-reduced-motion:reduce){.page{animation:none}}
+h1,h2,h3{font-family:var(--head),var(--body),serif;font-weight:400;line-height:1.35;color:var(--accent);margin:.2em 0}
+h1{font-size:2.8em}h2{font-size:1.8em}h3{font-size:1.35em;margin-top:1.2em;border-bottom:3px double}
+.cover{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:10px double #c9a25a;background:#5a2318;color:#ead9ae;cursor:pointer}
+.cover h1{color:#eccd84}
+.orn{font-size:2em;opacity:.7}
+a{color:inherit}
+.row{display:flex;gap:8px;align-items:baseline;text-decoration:none;padding:5px 0}
+.row i{flex:1;border-bottom:2px dotted;opacity:.4;min-width:16px}
+.row small{white-space:nowrap}
+.meta{font-size:.8em;opacity:.7}
+.text{white-space:pre-wrap;margin-top:18px}
+.quote .text{font-size:1.3em;text-align:center;font-style:italic;margin:40px 0}
+.poem .text{text-align:center}
+img.pic{display:block;max-width:100%;margin:16px auto;border:8px solid #fffaf0;box-shadow:0 3px 12px #0006;transform:rotate(-1deg);filter:sepia(.25)}
+button,input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#ffffff33;border:1px solid var(--ink);border-radius:4px;padding:6px 10px}
+button{cursor:pointer}
+button.main{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+label{display:block;margin-top:12px;font-size:.85em}
+input:not([type]),input[type=date],select,textarea{width:100%}
+textarea{min-height:260px;line-height:1.7}
+.bar{max-width:640px;margin:8px auto;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.bar button{background:var(--paper)}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:20px}
+#msg{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#000d;color:#fff;padding:6px 16px;border-radius:20px;font-size:15px;display:none;max-width:90%}
 </style>
 </head>
 <body>
-<main>
-<header><h1><a href="#home" id="name"></a></h1><p class="tag" id="tag"></p></header>
-<div id="view"></div>
-<footer id="about"></footer>
-</main>
-<script src="posts.js"></script>
-<script>
-const $=id=>document.getElementById(id);
-const el=(t,text,cls)=>{const e=document.createElement(t);if(text)e.textContent=text;if(cls)e.className=cls;return e};
-const date=d=>new Date(d+"T00:00").toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"});
-let cat="সব",q="";
-document.title=SITE.name;$("name").textContent=SITE.name;$("tag").textContent=SITE.tagline;$("about").textContent=SITE.about;
-function list(box){
-  box.textContent="";
-  const found=POSTS.filter(p=>(cat==="সব"||p.category===cat)&&(p.title+p.text).toLowerCase().includes(q.toLowerCase()));
-  for(const p of found){
-    const a=el("a","","item");a.href="#"+p.id;
-    a.append(el("span",p.category+" · "+date(p.date),"meta"),el("h2",p.title),el("p",p.text.replace(/\s+/g," ").slice(0,80)+"…"));
-    box.append(a);
+<div id="app"></div>
+<div class="bar" id="bar"></div>
+<div id="msg" role="status"></div>
+<script src="firebase-config.js"></script>
+<script type="module">
+const ADMIN="chysahel@gmail.com";
+const DEF={settings:{name:"মনের জানালা",tagline:"ভাবনা, কবিতা, গল্প আর পথের কথা",about:"এই খাতায় আমার ভাবনা আর লেখা জমা থাকে।",theme:"vintage",bg:"#3b2a1e",paper:"#f1e6cc",ink:"#35281c",accent:"#8c2f1f",body:"Tiro Bangla",head:"Galada",size:18},
+chapters:[{id:"vabna",name:"ভাবনা",kind:""},{id:"kobita",name:"কবিতা",kind:"poem"},{id:"golpo",name:"গল্প",kind:""},{id:"vromon",name:"ভ্রমণ",kind:""},{id:"ukti",name:"উক্তি",kind:"quote"}]};
+const THEMES={vintage:["#3b2a1e","#f1e6cc","#35281c","#8c2f1f"],forest:["#1f2d22","#eee8d2","#27301f","#4d6b2f"],ink:["#1c2333","#eef0e8","#1f2a44","#2f4b8a"],rose:["#4a2430","#f7e7df","#43252b","#a23b5a"]};
+const $=s=>document.querySelector(s);
+const S={settings:{...DEF.settings},chapters:DEF.chapters,posts:[],font:null,admin:false,q:""};
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+function h(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null||v===false)continue;if(k.startsWith("on"))e[k]=v;else if(k==="class")e.className=v;else if(k==="value")e.dataset.v=v;else e.setAttribute(k,v)}e.append(...kids.flat().filter(x=>x!=null&&x!==false));if("v"in e.dataset)e.value=e.dataset.v;return e}
+const say=t=>{const m=$("#msg");m.textContent=t;m.style.display="block";clearTimeout(say.t);say.t=setTimeout(()=>m.style.display="none",3500)};
+const bn=n=>Number(n).toLocaleString("bn-BD",{useGrouping:false});
+const bdate=d=>d?new Date(d+"T00:00").toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"}):"";
+const today=()=>new Date().toLocaleDateString("en-CA");
+const go=x=>{if(location.hash==="#"+x)render();else location.hash=x};
+
+/* ---------- data: Firebase, or this browser only (demo) ---------- */
+let DB;
+async function init(){
+  const cfg=window.FIREBASE_CONFIG;
+  if(!cfg){
+    const load=()=>Object.assign(S,store("janala")||{posts:[
+      {id:"a1",title:"প্রথম পাতা",chapter:"vabna",date:today(),text:"[নমুনা] নতুন খাতার প্রথম পাতা।",status:"published"},
+      {id:"a2",title:"শীতের সকাল",chapter:"kobita",date:today(),text:"[নমুনা]\nকুয়াশা নামে জানালার কাচে,\nচায়ের ধোঁয়া ওঠে ধীরে।",status:"published"},
+      {id:"a3",title:"ছোট কথা",chapter:"ukti",date:today(),text:"[নমুনা] জানালা খুললেই আকাশ।",status:"published"}]});
+    const keep=()=>store("janala",{settings:S.settings,chapters:S.chapters,posts:S.posts,font:S.font});
+    DB={demo:true,async load(){load()},login(){S.admin=true;render()},logout(){S.admin=false;go("toc")},
+      async savePost(p){S.posts=[p,...S.posts.filter(x=>x.id!==p.id)];keep()},async delPost(id){S.posts=S.posts.filter(x=>x.id!==id);keep()},
+      async saveSite(k,v){S[k]=v;keep()}};
+    await DB.load();return;
   }
-  if(!found.length)box.append(el("p","এখানে এখনো কোনো লেখা নেই।"));
+  const u="https://www.gstatic.com/firebasejs/13.4.0/firebase-";
+  const [A,Au,F]=await Promise.all([import(u+"app.js"),import(u+"auth.js"),import(u+"firestore.js")]);
+  const app=A.initializeApp(cfg),auth=Au.getAuth(app),db=F.getFirestore(app);
+  DB={
+    async load(){
+      const site=await F.getDocs(F.collection(db,"site"));
+      site.forEach(d=>{const x=d.data();if(d.id==="settings")S.settings={...DEF.settings,...x};if(d.id==="chapters")S.chapters=x.list;if(d.id==="font")S.font=x.data});
+      const col=F.collection(db,"posts");
+      const snap=await F.getDocs(S.admin?col:F.query(col,F.where("status","==","published")));
+      S.posts=snap.docs.map(d=>({...d.data(),id:d.id}));
+    },
+    async login(){try{await Au.signInWithPopup(auth,new Au.GoogleAuthProvider())}catch(e){say("Login হয়নি: "+e.code)}},
+    logout(){Au.signOut(auth);go("toc")},
+    async savePost(p){const{id,...d}=p;await F.setDoc(F.doc(db,"posts",id),d);S.posts=[p,...S.posts.filter(x=>x.id!==id)]},
+    async delPost(id){await F.deleteDoc(F.doc(db,"posts",id));S.posts=S.posts.filter(x=>x.id!==id)},
+    async saveSite(k,v){await F.setDoc(F.doc(db,"site",k),k==="chapters"?{list:v}:k==="font"?{data:v}:v);S[k]=v}
+  };
+  await new Promise(done=>Au.onAuthStateChanged(auth,async user=>{
+    S.admin=!!user&&user.email===ADMIN&&user.emailVerified;
+    if(user&&!S.admin){say("এই Gmail এ admin access নেই");await Au.signOut(auth);return}
+    try{await DB.load()}catch(e){say("Data আনা যায়নি: "+e.code)}
+    done();render();
+  }));
 }
+const act=async(fn,ok)=>{try{await fn();if(ok)say(ok)}catch(e){say("Save হয়নি: "+(e.code||e.message))}};
+
+/* ---------- look ---------- */
+function theme(){
+  const s=S.settings,r=document.documentElement.style;
+  for(const k of["bg","paper","ink","accent"])r.setProperty("--"+k,s[k]);
+  r.setProperty("--size",(store("size")||s.size)+"px");
+  const fam=x=>String(x).replace(/[^\w ]/g,"").trim();
+  const names=[fam(s.body),fam(s.head)].filter(n=>n&&n!=="My Font");
+  const href="https://fonts.googleapis.com/css2?"+[...new Set(names)].map(n=>"family="+n.replace(/ /g,"+")).join("&")+"&display=swap";
+  if(names.length&&$("#gf").href!==href)$("#gf").href=href;
+  if(S.font&&theme.f!==S.font){theme.f=S.font;new FontFace("My Font","url("+S.font+")").load().then(f=>document.fonts.add(f),()=>say("Font file টা পড়া যায়নি"))}
+  r.setProperty("--body",'"'+fam(s.body)+'"');r.setProperty("--head",'"'+fam(s.head)+'"');
+  document.body.classList.toggle("night",!!store("night"));
+  document.title=s.name;
+}
+
+/* ---------- pages ---------- */
+const chap=id=>S.chapters.find(c=>c.id===id)||{name:"অন্যান্য",kind:""};
+function ordered(){const ids=S.chapters.map(c=>c.id);const rank=p=>{const i=ids.indexOf(p.chapter);return i<0?99:i};
+  return S.posts.filter(p=>p.status==="published").sort((a,b)=>rank(a)-rank(b)||(b.pin?1:0)-(a.pin?1:0)||b.date.localeCompare(a.date))}
+const row=(p,n)=>h("a",{class:"row",href:"#p-"+p.id},h("span",{},(store("marks")||[]).includes(p.id)?"🔖 ":"",p.title),h("i"),h("small",{},n?bn(n):""));
+
+function cover(){return h("div",{class:"page cover",role:"button",tabindex:0,onclick:()=>go("toc"),onkeydown:e=>e.key==="Enter"&&go("toc")},
+  h("div",{class:"orn"},"❦"),h("h1",{},S.settings.name),h("p",{},S.settings.tagline),h("div",{class:"orn"},"✦ ✦ ✦"),h("p",{class:"meta"},"খাতা খুলতে ছোঁও"))}
+
+function toc(){
+  const all=ordered(),list=h("div");
+  const fill=()=>{
+    list.textContent="";const q=S.q.toLowerCase();
+    const hit=p=>(p.title+" "+p.text+" "+(p.tags||[]).join(" ")+" "+(p.place||"")).toLowerCase().includes(q);
+    const groups=[...S.chapters,{id:null,name:"অন্যান্য"}];
+    for(const c of groups){
+      const ps=all.filter(p=>(c.id?p.chapter===c.id:!S.chapters.some(x=>x.id===p.chapter))&&hit(p));
+      if(!ps.length&&(q||!c.id))continue;
+      list.append(h("h3",{},c.name),...(ps.length?ps.map(p=>row(p,all.indexOf(p)+1)):[h("p",{class:"meta"},"এই অধ্যায় এখনো ফাঁকা")]));
+    }
+    if(!list.children.length)list.append(h("p",{},"কিছু পাওয়া গেল না।"));
+  };
+  fill();
+  return h("div",{class:"page"},h("h2",{},"সূচিপত্র"),h("input",{placeholder:"খাতায় খোঁজো…",value:S.q,oninput:e=>{S.q=e.target.value;fill()}}),list,h("p",{class:"meta",style:"margin-top:32px"},S.settings.about));
+}
+
+function post(p){
+  const all=ordered(),i=all.findIndex(x=>x.id===p.id),c=chap(p.chapter),marks=store("marks")||[];
+  const link=location.href.split("#")[0]+"#p-"+p.id;
+  return h("div",{class:"page "+c.kind},
+    h("p",{class:"meta"},[c.name,bdate(p.date),p.place,p.status==="draft"&&"খসড়া"].filter(Boolean).join(" · ")),
+    h("h2",{},p.title),
+    p.image&&/^data:image\//.test(p.image)&&h("img",{class:"pic",src:p.image,alt:p.title}),
+    h("div",{class:"text"},p.text),
+    p.tags?.length?h("p",{class:"meta"},p.tags.map(t=>"#"+t+" ")):null,
+    h("div",{class:"tools"},
+      h("button",{onclick:()=>{store("marks",marks.includes(p.id)?marks.filter(x=>x!==p.id):[...marks,p.id]);render()}},marks.includes(p.id)?"🔖 চিহ্ন তোলো":"🔖 চিহ্ন রাখো"),
+      h("button",{onclick:()=>navigator.clipboard.writeText(link).then(()=>say("Link copy হয়েছে"),()=>say(link))},"🔗 Share link"),
+      S.admin&&h("button",{class:"main",onclick:()=>go("edit-"+p.id)},"✏️ Edit")),
+    i>=0&&h("p",{class:"meta",style:"text-align:center"},"— পৃষ্ঠা "+bn(i+1)+" —"));
+}
+
+/* ---------- admin ---------- */
+function shrink(file){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{let max=1100,q=.75,out;do{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);out=c.toDataURL("image/jpeg",q);max*=.8}while(out.length>600000);URL.revokeObjectURL(img.src);ok(out)};img.onerror=no;img.src=URL.createObjectURL(file)})}
+
+function editor(id){
+  const old=S.posts.find(p=>p.id===id),key="draft-"+id;
+  const p=store(key)||{...(old||{id:"w"+Date.now().toString(36),title:"",chapter:S.chapters[0]?.id,date:today(),text:"",status:"published"})};
+  const keep=()=>store(key,p);
+  const inp=(label,k,extra={})=>h("label",{},label,h(extra.tag||"input",{...extra,tag:null,value:p[k]||"",oninput:e=>{p[k]=e.target.value;keep()}}));
+  const save=status=>act(async()=>{
+    if(!p.title.trim())throw new Error("শিরোনাম দাও");
+    p.status=status;p.tags=(Array.isArray(p.tags)?p.tags:String(p.tags||"").split(",")).map(t=>t.trim()).filter(Boolean);
+    await DB.savePost({...p});try{localStorage.removeItem(key)}catch(e){}go("p-"+p.id);
+  },status==="draft"?"খসড়া রাখা হলো":"প্রকাশ হলো");
+  return h("div",{class:"page"},h("h2",{},old?"লেখা বদলাও":"নতুন লেখা"),
+    inp("শিরোনাম","title"),
+    h("label",{},"অধ্যায় (category)",h("select",{value:p.chapter,onchange:e=>{p.chapter=e.target.value;keep()}},S.chapters.map(c=>h("option",{value:c.id},c.name)))),
+    inp("তারিখ","date",{type:"date"}),inp("জায়গা (ভ্রমণের জন্য)","place"),inp("Tag (comma দিয়ে)","tags"),
+    inp("লেখা","text",{tag:"textarea"}),
+    h("label",{},"ছবি",h("input",{type:"file",accept:"image/*",onchange:async e=>{if(!e.target.files[0])return;try{p.image=await shrink(e.target.files[0]);keep();say("ছবি যুক্ত হলো")}catch(x){say("ছবিটা পড়া যায়নি")}}})),
+    h("label",{},h("input",{type:"checkbox",checked:p.pin?"":null,onchange:e=>{p.pin=e.target.checked;keep()}})," অধ্যায়ের উপরে রাখো"),
+    h("div",{class:"tools"},h("button",{class:"main",onclick:()=>save("published")},"প্রকাশ করো"),h("button",{onclick:()=>save("draft")},"খসড়া রাখো"),
+      p.image&&h("button",{onclick:()=>{delete p.image;keep();render()}},"ছবি সরাও"),
+      h("button",{onclick:()=>{try{localStorage.removeItem(key)}catch(e){}go("admin")}},"বাতিল"),
+      old&&h("button",{onclick:e=>{if(e.target.dataset.sure)act(async()=>{await DB.delPost(id);go("admin")},"মুছে ফেলা হলো");else{e.target.dataset.sure=1;e.target.textContent="আবার চাপলে মুছে যাবে"}}},"🗑 মুছে ফেলো")));
+}
+
+function admin(){
+  if(!S.admin)return h("div",{class:"page"},h("h2",{},"খাতার মালিকের দরজা"),DB.demo&&h("p",{},"Demo mode: Firebase যুক্ত হয়নি, বদল শুধু এই browser এ থাকবে।"),
+    h("button",{class:"main",onclick:()=>DB.login()},DB.demo?"Demo admin":"Google দিয়ে Login"));
+  const s={...S.settings},ch=S.chapters.map(c=>({...c}));
+  const saveCh=()=>act(async()=>{await DB.saveSite("chapters",ch);render()},"অধ্যায় save হলো");
+  const move=(i,d)=>{const j=i+d;if(j<0||j>=ch.length)return;[ch[i],ch[j]]=[ch[j],ch[i]];saveCh()};
+  const set=(label,k,type)=>h("label",{},label,h("input",{type,value:s[k],oninput:e=>s[k]=e.target.value}));
+  const fontSel=(label,k)=>h("label",{},label,h("input",{list:"fonts",value:s[k],oninput:e=>s[k]=e.target.value}));
+  return h("div",{class:"page"},h("h2",{},"লেখার টেবিল"),
+    h("div",{class:"tools"},h("button",{class:"main",onclick:()=>go("edit-new")},"✒️ নতুন লেখা"),h("button",{onclick:()=>DB.logout()},"Logout")),
+    h("h3",{},"সব লেখা ("+bn(S.posts.length)+")"),
+    [...S.posts].sort((a,b)=>b.date.localeCompare(a.date)).map(p=>h("a",{class:"row",href:"#edit-"+p.id},h("span",{},p.title),h("i"),h("small",{},p.status==="draft"?"খসড়া":chap(p.chapter).name))),
+    h("h3",{},"অধ্যায়"),
+    ch.map((c,i)=>h("div",{class:"tools",style:"margin-top:8px"},h("input",{value:c.name,style:"flex:1;width:110px",onchange:e=>{c.name=e.target.value;saveCh()}}),
+      h("select",{value:c.kind,style:"width:auto",onchange:e=>{c.kind=e.target.value;saveCh()}},h("option",{value:""},"সাধারণ"),h("option",{value:"poem"},"কবিতা"),h("option",{value:"quote"},"উক্তি")),
+      h("button",{onclick:()=>move(i,-1),"aria-label":"উপরে"},"↑"),h("button",{onclick:()=>move(i,1),"aria-label":"নিচে"},"↓"),
+      h("button",{"aria-label":"মোছো",onclick:()=>{if(S.posts.some(p=>p.chapter===c.id))return say("আগে এই অধ্যায়ের লেখা অন্য অধ্যায়ে সরাও");ch.splice(i,1);saveCh()}},"✕"))),
+    h("div",{class:"tools"},h("button",{onclick:()=>{ch.push({id:"c"+Date.now().toString(36),name:"নতুন অধ্যায়",kind:""});saveCh()}},"+ অধ্যায়")),
+    h("h3",{},"সাজসজ্জা"),
+    set("খাতার নাম","name"),set("ট্যাগলাইন","tagline"),set("আমার পরিচয়","about"),
+    h("label",{},"Theme",h("select",{value:s.theme,onchange:e=>{s.theme=e.target.value;[s.bg,s.paper,s.ink,s.accent]=THEMES[s.theme];act(async()=>{await DB.saveSite("settings",s);render()},"Theme বদলাল")}},
+      [["vintage","পুরোনো চামড়া"],["forest","বন"],["ink","নীল কালি"],["rose","গোলাপ"]].map(([v,n])=>h("option",{value:v},n)))),
+    set("পেছনের রং","bg","color"),set("কাগজের রং","paper","color"),set("কালির রং","ink","color"),set("শিরোনামের রং","accent","color"),
+    h("datalist",{id:"fonts"},["Tiro Bangla","Galada","Atma","Mina","Hind Siliguri","Noto Serif Bengali","Baloo Da 2","My Font"].map(f=>h("option",{value:f}))),
+    fontSel("লেখার font","body"),fontSel("শিরোনামের font","head"),
+    h("label",{},"নিজের font file (ttf/woff, 700KB এর কম), তারপর উপরে My Font লেখো",h("input",{type:"file",accept:".ttf,.otf,.woff,.woff2",onchange:e=>{const f=e.target.files[0];if(!f)return;if(f.size>700000)return say("File টা বেশি বড়");const r=new FileReader();r.onload=()=>act(async()=>{await DB.saveSite("font",r.result);theme()},"Font জমা হলো");r.readAsDataURL(f)}})),
+    set("লেখার size","size","number"),
+    h("div",{class:"tools"},h("button",{class:"main",onclick:()=>act(async()=>{await DB.saveSite("settings",{...s,size:Math.min(28,Math.max(14,+s.size||18))});render()},"Design save হলো")},"Design save করো")),
+    h("h3",{},"Backup"),
+    h("div",{class:"tools"},h("button",{onclick:()=>{const a=h("a",{href:URL.createObjectURL(new Blob([JSON.stringify({settings:S.settings,chapters:S.chapters,posts:S.posts},null,1)],{type:"application/json"})),download:"janala-backup-"+today()+".json"});document.body.append(a);a.click();a.remove()}},"⬇ সব লেখা download")),
+    h("label",{},"Backup থেকে ফিরিয়ে আনো",h("input",{type:"file",accept:".json",onchange:e=>{const f=e.target.files[0];if(f)act(async()=>{const d=JSON.parse(await f.text());for(const p of d.posts)await DB.savePost(p);await DB.saveSite("chapters",d.chapters);await DB.saveSite("settings",d.settings);render()},"ফিরে এসেছে")}})));
+}
+
+/* ---------- router ---------- */
+function turn(d){const all=ordered(),seq=["cover","toc",...all.map(p=>"p-"+p.id)];const i=seq.indexOf(location.hash.slice(1)||"cover");const n=seq[i+d];if(i>=0&&n)go(n)}
 function render(){
-  const v=$("view");v.textContent="";
-  const post=POSTS.find(p=>p.id===location.hash.slice(1));
-  if(post){
-    const back=el("a","← সব লেখা","back");back.href="#home";
-    const art=el("article"),body=el("div","","body");
-    post.text.split(/\n\s*\n/).forEach(t=>body.append(el("p",t)));
-    art.append(el("h2",post.title),el("span",post.category+" · "+date(post.date),"meta"),body);
-    v.append(el("p"),back,art);scrollTo(0,0);return;
-  }
-  const nav=el("nav"),box=el("div"),search=el("input");
-  for(const c of ["সব","ভাবনা","কবিতা","গল্প","ভ্রমণ"]){
-    const b=el("button",c);b.setAttribute("aria-pressed",c===cat);
-    b.onclick=()=>{cat=c;render()};nav.append(b);
-  }
-  search.placeholder="লেখা খোঁজো…";search.value=q;search.oninput=()=>{q=search.value;list(box)};
-  v.append(nav,search,box);list(box);
+  theme();
+  const r=location.hash.slice(1)||"cover";
+  let page;
+  if(r.startsWith("p-")){const p=S.posts.find(x=>x.id===r.slice(2)&&(S.admin||x.status==="published"));page=p?post(p):toc()}
+  else if(r.startsWith("edit-")&&S.admin)page=editor(r.slice(5));
+  else if(r==="admin"||r.startsWith("edit-"))page=admin();
+  else if(r==="toc")page=toc();
+  else page=cover();
+  $("#app").replaceChildren(page);
+  const b=(t,label,fn)=>h("button",{onclick:fn,"aria-label":label,title:label},t);
+  $("#bar").replaceChildren(b("‹","আগের পাতা",()=>turn(-1)),b("☰","সূচিপত্র",()=>go("toc")),b("›","পরের পাতা",()=>turn(1)),
+    b("🎲","যেকোনো পাতা",()=>{const a=ordered();if(a.length)go("p-"+a[Math.random()*a.length|0].id)}),
+    b("অ+","বড় লেখা",()=>{const n=+(store("size")||S.settings.size);store("size",n>=26?16:n+2);theme()}),
+    b("🌙","রাতের আলো",()=>{store("night",!store("night"));theme()}),
+    b("🗝","Admin",()=>go("admin")));
 }
-addEventListener("hashchange",render);render();
+let x0=null,y0;
+addEventListener("touchstart",e=>{x0=e.target.closest("input,textarea,select")?null:e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>80&&Math.abs(dx)>2*Math.abs(dy))turn(dx<0?1:-1)},{passive:true});
+addEventListener("hashchange",()=>{render();scrollTo(0,0)});
+init().then(render,e=>{say("চালু হতে সমস্যা: "+e.message);$("#app").textContent="খাতা খোলা গেল না। Page reload দাও।"});
 </script>
 </body>
 </html>
