@@ -38,6 +38,30 @@ textarea{min-height:260px;line-height:1.7}
 .bar button{background:var(--paper)}
 .tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:20px}
 #msg{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#000d;color:#fff;padding:6px 16px;border-radius:20px;font-size:15px;display:none;max-width:90%}
+.page{position:relative;animation:turn .7s cubic-bezier(.2,.7,.3,1)}
+@keyframes turn{from{transform:perspective(1400px) rotateY(-75deg);filter:brightness(.6)}}
+.polaroid{background:#fffaf0;color:#35281c;padding:10px 10px 6px;margin:18px auto;max-width:92%;box-shadow:0 4px 14px #0006;transform:rotate(-1.5deg);text-align:center;white-space:normal}
+.polaroid img{display:block;width:100%;filter:sepia(.2)}
+.polaroid figcaption{font-family:var(--head),serif;min-height:26px}
+.album,.wall{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.album .polaroid,.wall .polaroid{max-width:100%;margin:6px 0}
+.tape{position:absolute;top:-6px;left:40%;width:100px;height:24px;background:repeating-linear-gradient(45deg,#c9a25a99 0 8px,#e8d49a99 8px 16px);transform:rotate(-3deg)}
+.stamp{float:right;border:3px dashed var(--accent);color:var(--accent);padding:4px 8px;font-size:.7em;text-align:center;transform:rotate(7deg);opacity:.75}
+.blot{width:54px;height:40px;margin:16px 0 0 auto;border-radius:47% 53% 60% 40%;background:var(--ink);opacity:.16;box-shadow:-40px 10px 0 -18px var(--ink),18px -16px 0 -21px var(--ink)}
+.note{border-bottom:1px dashed;padding:8px 0}
+.ribbon{display:block;background:var(--accent);color:var(--paper);padding:6px 22px 6px 12px;margin:8px 0;text-decoration:none;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%)}
+.envelope{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+button.seal{width:110px;height:110px;border-radius:50%;font-size:48px;background:radial-gradient(circle at 35% 30%,#c4483a,#6e1a12);color:#f4cfa8;border:6px double #8c2f1f;box-shadow:0 6px 14px #0007}
+.map{height:420px;background:#0001;border:6px double var(--accent);isolation:isolate}
+.map .leaflet-tile{filter:sepia(.6) saturate(.8)}
+.video{width:100%;aspect-ratio:16/9;border:0}
+.pad{width:100%;border:2px solid var(--ink);touch-action:none}
+.coverpic{width:150px;height:150px;object-fit:cover;border-radius:50%;border:5px double #c9a25a}
+.modal{position:fixed;inset:0;background:#000c;display:grid;place-items:center;z-index:2000;padding:16px}
+.modal>div{background:var(--paper);padding:12px;max-width:420px}
+.modal img{width:100%;max-height:70vh;object-fit:contain}
+body.lamp::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1500;background:radial-gradient(circle at 50% 40%,#ffb3471f 0,#0000 30%,#000000a8 85%);animation:flick 3s infinite}
+@keyframes flick{50%{opacity:.85}60%{opacity:.95}}
 </style>
 </head>
 <body>
@@ -61,7 +85,7 @@ const today=()=>new Date().toLocaleDateString("en-CA");
 const go=x=>{if(location.hash==="#"+x)render();else location.hash=x};
 
 /* ---------- data: Firebase, or this browser only (demo) ---------- */
-let DB;
+let DB,FB;
 async function init(){
   const cfg=window.FIREBASE_CONFIG;
   if(!cfg){
@@ -77,7 +101,7 @@ async function init(){
   }
   const u="https://www.gstatic.com/firebasejs/13.4.0/firebase-";
   const [A,Au,F]=await Promise.all([import(u+"app.js"),import(u+"auth.js"),import(u+"firestore.js")]);
-  const app=A.initializeApp(cfg),auth=Au.getAuth(app),db=F.getFirestore(app);
+  const app=A.initializeApp(cfg),auth=Au.getAuth(app),db=F.getFirestore(app);FB={F,db};
   DB={
     async load(){
       const site=await F.getDocs(F.collection(db,"site"));
@@ -239,6 +263,250 @@ function render(){
 let x0=null,y0;
 addEventListener("touchstart",e=>{x0=e.target.closest("input,textarea,select")?null:e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
 addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>80&&Math.abs(dx)>2*Math.abs(dy))turn(dx<0?1:-1)},{passive:true});
+
+/* ================= extra features ================= */
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const mem=()=>store("janala-x")||{};
+const X={
+  async get(c,id){if(!FB)return mem()[c]?.[id]||null;const d=await FB.F.getDoc(FB.F.doc(FB.db,c,id));return d.exists()?d.data():null},
+  async set(c,id,v){if(!FB){const m=mem();(m[c]??={})[id]=v;store("janala-x",m);return}await FB.F.setDoc(FB.F.doc(FB.db,c,id),v)},
+  async del(c,id){if(!FB){const m=mem();delete m[c]?.[id];store("janala-x",m);return}await FB.F.deleteDoc(FB.F.doc(FB.db,c,id))},
+  async list(c,w={}){if(!FB)return Object.entries(mem()[c]||{}).map(([id,v])=>({...v,id})).filter(v=>Object.entries(w).every(([k,x])=>v[k]===x));
+    const{F,db}=FB;const s=await F.getDocs(F.query(F.collection(db,c),...Object.entries(w).map(([k,x])=>F.where(k,"==",x))));return s.docs.map(d=>({...d.data(),id:d.id}))},
+  async inc(c,id){if(!FB)return X.set(c,id,{n:((await X.get(c,id))?.n||0)+1});const{F,db}=FB;await F.setDoc(F.doc(db,c,id),{n:F.increment(1)},{merge:true})}
+};
+const MOODS=["","😊 খুশি","😌 শান্ত","🥹 আবেগী","😔 মন খারাপ","🤔 ভাবুক","🤩 রোমাঞ্চিত"],SKY=["","☀️ রোদ","🌧️ বৃষ্টি","☁️ মেঘলা","🌫️ কুয়াশা","❄️ শীত","🌙 রাত"];
+const safeImg=s=>typeof s==="string"&&/^data:image\/(jpeg|png|webp);/.test(s);
+async function small(file,limit){let d=await shrink(file);while(d.length>limit){const i=new Image();i.src=d;await i.decode();const c=document.createElement("canvas");c.width=i.width*.8;c.height=i.height*.8;c.getContext("2d").drawImage(i,0,0,c.width,c.height);d=c.toDataURL("image/jpeg",.72)}return d}
+const fileBtn=(label,fn,multi)=>h("label",{},label,h("input",{type:"file",accept:"image/*",multiple:multi?"":null,onchange:e=>act(async()=>{for(const f of e.target.files)await fn(f);e.target.value=""})}));
+function polaroid(id,cap){const img=h("img",{alt:cap||"ছবি"}),fig=h("figure",{class:"polaroid"},img,h("figcaption",{},cap||""));
+  X.get("photos",id).then(x=>{if(x&&safeImg(x.data))img.src=x.data;else fig.remove()},()=>fig.remove());return fig}
+
+/* **bold**, *italic*, [ছবি 1] */
+function rich(text,photos=[]){
+  const box=h("div",{class:"text"});
+  for(const part of String(text).split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*|\[ছবি \d+\])/)){
+    let m;
+    if((m=part.match(/^\*\*(.+)\*\*$/)))box.append(h("b",{},m[1]));
+    else if((m=part.match(/^\*(.+)\*$/)))box.append(h("em",{},m[1]));
+    else if((m=part.match(/^\[ছবি (\d+)\]$/))&&photos[m[1]-1])box.append(polaroid(photos[m[1]-1].id,photos[m[1]-1].cap));
+    else if(part)box.append(part);
+  }
+  return box;
+}
+
+/* sound, lantern */
+let AC,rain;
+function noise(sec){AC??=new(window.AudioContext||window.webkitAudioContext)();AC.resume();const b=AC.createBuffer(1,AC.sampleRate*sec,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;return s}
+function play(src,type,freq,vol){const f=AC.createBiquadFilter(),g=AC.createGain();f.type=type;f.frequency.value=freq;g.gain.value=vol;src.connect(f).connect(g).connect(AC.destination);src.start();return g}
+function flipSound(){if(!store("sound"))return;const s=noise(.3),g=play(s,"bandpass",2200,.25);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.3)}
+function toggleRain(){if(rain){rain.stop();rain=null;say("বৃষ্টি থামল");return}rain=noise(3);rain.loop=true;play(rain,"lowpass",1400,.12);say("বৃষ্টি নামল 🌧️")}
+
+/* shareable picture card */
+async function card(p){
+  await document.fonts.ready;
+  const c=document.createElement("canvas");c.width=1080;c.height=1350;const g=c.getContext("2d"),s=S.settings;
+  g.fillStyle=s.paper;g.fillRect(0,0,1080,1350);g.strokeStyle=s.accent;g.lineWidth=6;g.strokeRect(40,40,1000,1270);g.lineWidth=2;g.strokeRect(58,58,964,1234);
+  g.textAlign="center";g.fillStyle=s.accent;g.font='64px "'+s.head+'",serif';g.fillText(p.title,540,190,900);
+  g.fillStyle=s.ink;g.font='44px "'+s.body+'",serif';
+  const lines=[];for(const para of p.text.replace(/\*|\[ছবি \d+\]/g,"").split("\n")){let l="";for(const w of para.split(" ")){const t=l?l+" "+w:w;if(g.measureText(t).width>880&&l){lines.push(l);l=w}else l=t}lines.push(l)}
+  const show=lines.slice(0,12);if(lines.length>12)show[11]+=" …";
+  const top=690-show.length*36;show.forEach((l,i)=>g.fillText(l,540,top+i*74+40,900));
+  g.fillStyle=s.accent;g.font='40px "'+s.head+'",serif';g.fillText("— "+(p.author||s.name),540,1230,900);
+  const url=c.toDataURL("image/png"),blob=await(await fetch(url)).blob(),file=new File([blob],"card.png",{type:"image/png"});
+  const box=h("div",{class:"modal"},h("div",{},h("img",{src:url,alt:p.title}),h("div",{class:"tools"},
+    navigator.canShare?.({files:[file]})&&h("button",{class:"main",onclick:()=>navigator.share({files:[file]}).catch(()=>{})},"Share"),
+    h("a",{href:url,download:"card.png"},"⬇ Download"),h("button",{onclick:()=>box.remove()},"বন্ধ"))));
+  document.body.append(box);
+}
+
+function media(url){
+  if(!/^https:\/\//.test(url||""))return null;
+  const y=url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/))([\w-]{11})/);
+  if(y)return h("iframe",{src:"https://www.youtube-nocookie.com/embed/"+y[1],class:"video",allowfullscreen:"",title:"গান বা আবৃত্তি"});
+  if(/\.(mp3|m4a|ogg|wav)(\?|$)/i.test(url))return h("audio",{controls:"",src:url,style:"width:100%"});
+  return h("a",{href:url,target:"_blank",rel:"noopener"},"🎧 শুনতে চাপো");
+}
+
+function typewrite(el){
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  const seg=new Intl.Segmenter("bn"),all=nodes.map(n=>[n,[...seg.segment(n.data)].map(x=>x.segment)]);nodes.forEach(n=>n.data="");
+  let i=0,j=0;const t=setInterval(()=>{if(i>=all.length||!el.isConnected)return clearInterval(t);const[n,ch]=all[i];n.data+=ch[j++]||"";if(j>=ch.length){i++;j=0}},35);
+}
+
+function comments(p){
+  const list=h("div"),f={name:"",text:""};
+  const load=()=>X.list("comments",S.admin?{post:p.id}:{post:p.id,ok:true}).then(cs=>list.replaceChildren(...cs.sort((a,b)=>a.at-b.at).map(c=>h("div",{class:"note"},h("b",{},c.name),h("div",{},c.text),
+    S.admin&&h("div",{class:"tools"},!c.ok&&h("button",{onclick:()=>act(async()=>{const{id,...d}=c;await X.set("comments",id,{...d,ok:true});load()},"অনুমোদিত")},"অনুমোদন"),
+      h("button",{onclick:()=>act(async()=>{await X.del("comments",c.id);load()},"মোছা হলো")},"মোছো"))))),()=>say("মন্তব্য আনা যায়নি"));
+  load();
+  const n=h("input",{placeholder:"তোমার নাম",maxlength:40,oninput:e=>f.name=e.target.value}),t=h("input",{placeholder:"মন্তব্য",maxlength:500,oninput:e=>f.text=e.target.value});
+  return h("div",{},h("h3",{},"মন্তব্য"),list,n,t,h("button",{onclick:()=>{if(!f.name.trim()||!f.text.trim())return say("নাম আর মন্তব্য দুটোই লেখো");act(async()=>{await X.set("comments",uid(),{post:p.id,name:f.name.trim(),text:f.text.trim(),at:Date.now(),ok:false});n.value=t.value=f.name=f.text=""},"পাঠানো হলো, অনুমোদনের পর দেখাবে")}},"পাঠাও"));
+}
+
+/* post page */
+post=function(p){
+  const c=chap(p.chapter),all=ordered(),i=all.findIndex(x=>x.id===p.id);
+  if(p.seal&&!post.open?.has(p.id))return h("div",{class:"page envelope"},h("h2",{},"তোমার জন্য একটা চিঠি"),h("button",{class:"seal","aria-label":"চিঠি খোলো",onclick:()=>{(post.open??=new Set).add(p.id);render()}},"❦"),h("p",{},"মোমের ছাপে ছুঁয়ে খোলো"));
+  if(p.status==="published"){store("ribbon",p.id);if(!S.admin&&!store("seen-"+p.id)){store("seen-"+p.id,1);X.inc("views",p.id).catch(()=>{})}}
+  const body=rich(p.text,p.photos),inline=[...p.text.matchAll(/\[ছবি (\d+)\]/g)].map(m=>+m[1]-1);
+  const hb=h("button",{onclick:()=>{if(store("heart-"+p.id))return say("আগেই ভালোবাসা দিয়েছ");act(async()=>{await X.inc("hearts",p.id);store("heart-"+p.id,1);count()})}},"❤️"),views=h("p",{class:"meta"});
+  const count=()=>X.get("hearts",p.id).then(x=>hb.textContent="❤️ "+bn(x?.n||0),()=>{});count();
+  if(S.admin)X.get("views",p.id).then(x=>views.textContent="👁 পড়া হয়েছে "+bn(x?.n||0)+" বার",()=>{});
+  const marks=store("marks")||[];
+  return h("div",{class:"page "+c.kind,style:c.color?"--accent:"+c.color:null},h("div",{class:"tape"}),h("div",{class:"stamp"},c.name,h("br"),bn((p.date||"").slice(0,4))),
+    h("p",{class:"meta"},[bdate(p.date),p.place,p.mood,p.weather,p.status==="draft"&&"খসড়া"].filter(Boolean).join(" · ")),
+    h("h2",{},p.title),p.author&&h("p",{class:"meta"},"অতিথি লেখা: "+p.author),
+    safeImg(p.image)&&h("figure",{class:"polaroid"},h("img",{src:p.image,alt:p.title}),h("figcaption",{},p.caption||"")),
+    body,
+    h("div",{class:"album"},(p.photos||[]).map((x,k)=>inline.includes(k)?null:polaroid(x.id,x.cap))),
+    media(p.audio),h("div",{class:"blot"}),
+    p.tags?.length?h("p",{class:"meta"},p.tags.map(t=>"#"+t+" ")):null,
+    h("div",{class:"tools"},hb,
+      h("button",{onclick:()=>act(()=>card(p))},"🖼 ছবি-কার্ড"),
+      h("button",{onclick:()=>typewrite(body)},"⌨️ Typewriter"),
+      h("button",{onclick:()=>{store("marks",marks.includes(p.id)?marks.filter(x=>x!==p.id):[...marks,p.id]);render()}},marks.includes(p.id)?"🔖 চিহ্ন তোলো":"🔖 চিহ্ন রাখো"),
+      h("button",{onclick:()=>{const l=location.href.split("#")[0]+"#p-"+p.id;navigator.clipboard.writeText(l).then(()=>say("Link copy হয়েছে"),()=>say(l))}},"🔗 Link"),
+      S.admin&&h("button",{class:"main",onclick:()=>go("edit-"+p.id)},"✏️ Edit")),
+    views,p.status==="published"&&comments(p),i>=0&&h("p",{class:"meta",style:"text-align:center"},"— পৃষ্ঠা "+bn(i+1)+" —"));
+};
+
+/* drawing pad */
+function pad(done){
+  const c=h("canvas",{width:900,height:900,class:"pad"}),g=c.getContext("2d");const clear=()=>{g.fillStyle="#fbf6e8";g.fillRect(0,0,900,900)};clear();g.lineWidth=5;g.lineCap="round";g.strokeStyle="#35281c";
+  let on=false;const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*900/r.width,(e.clientY-r.top)*900/r.height]};
+  c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);g.beginPath();g.moveTo(...at(e))};c.onpointermove=e=>{if(on){g.lineTo(...at(e));g.stroke()}};c.onpointerup=c.onpointercancel=()=>on=false;
+  return h("details",{},h("summary",{},"✏️ হাতে আঁকো"),c,h("div",{class:"tools"},h("input",{type:"color",value:"#35281c","aria-label":"কালির রং",onchange:e=>g.strokeStyle=e.target.value}),h("button",{onclick:clear},"মোছো"),h("button",{onclick:()=>done(c.toDataURL("image/jpeg",.8))},"আঁকাটা যোগ করো")));
+}
+
+/* editor */
+editor=function(id){
+  const old=S.posts.find(p=>p.id===id),key="draft-"+id;
+  const p=store(key)||structuredClone(old||{id:"w"+uid(),title:"",chapter:S.chapters[0]?.id,date:today(),text:"",status:"published"});
+  p.photos??=[];const keep=()=>store(key,p);
+  const inp=(label,k,extra={})=>h("label",{},label,h(extra.tag||"input",{...extra,tag:null,value:p[k]||"",oninput:e=>{p[k]=e.target.value;keep()}}));
+  const sel=(label,k,opts)=>h("label",{},label,h("select",{value:p[k]||"",onchange:e=>{p[k]=e.target.value;keep()}},opts.map(o=>h("option",{value:o},o||"—"))));
+  const chk=(label,k)=>h("label",{},h("input",{type:"checkbox",checked:p[k]?"":null,onchange:e=>{p[k]=e.target.checked;keep()}})," "+label);
+  const text=h("textarea",{value:p.text,oninput:e=>{p.text=e.target.value;keep()}});
+  const wrap=(a,b=a)=>{const s=text.selectionStart,e=text.selectionEnd;text.setRangeText(a+text.value.slice(s,e)+b,s,e,"end");p.text=text.value;keep();text.focus()};
+  const photos=h("div"),drawPhotos=()=>photos.replaceChildren(...p.photos.map((x,k)=>h("div",{class:"note"},polaroid(x.id,x.cap),h("input",{placeholder:"Caption",value:x.cap||"",oninput:e=>{x.cap=e.target.value;keep()}}),
+    h("div",{class:"tools"},h("button",{onclick:()=>wrap("\n[ছবি "+(k+1)+"]\n","")},"লেখার মাঝে বসাও"),h("button",{onclick:()=>{p.photos.splice(k,1);p.text=text.value=p.text.replace(/\[ছবি (\d+)\]/g,(m,n)=>+n===k+1?"":+n>k+1?"[ছবি "+(n-1)+"]":m);keep();drawPhotos()}},"সরাও")))));
+  drawPhotos();
+  const addPhoto=async data=>{const pid=uid();await X.set("photos",pid,{data});p.photos.push({id:pid,cap:""});keep();drawPhotos()};
+  const history=h("div");
+  if(old)X.list("versions",{post:id}).then(v=>history.replaceChildren(...v.sort((a,b)=>b.at-a.at).slice(0,10).map(x=>h("button",{onclick:()=>{store(key,x.data);render();say("পুরোনো version আনা হলো, রাখতে চাইলে প্রকাশ করো")}},new Date(x.at).toLocaleString("bn-BD")))),()=>{});
+  const save=status=>act(async()=>{
+    if(!p.title.trim())throw new Error("শিরোনাম দাও");
+    p.status=status;p.tags=(Array.isArray(p.tags)?p.tags:String(p.tags||"").split(",")).map(t=>t.trim()).filter(Boolean);
+    if(old)await X.set("versions",uid(),{post:id,at:Date.now(),data:old});
+    await DB.savePost({...p});try{localStorage.removeItem(key)}catch(e){}go("p-"+p.id);
+  },status==="draft"?"খসড়া রাখা হলো":"প্রকাশ হলো");
+  return h("div",{class:"page"},h("h2",{},old?"লেখা বদলাও":"নতুন লেখা"),inp("শিরোনাম","title"),
+    h("label",{},"অধ্যায়",h("select",{value:p.chapter,onchange:e=>{p.chapter=e.target.value;keep()}},S.chapters.map(c=>h("option",{value:c.id},c.name)))),
+    inp("তারিখ","date",{type:"date"}),inp("জায়গা","place"),sel("Mood","mood",MOODS),sel("আবহাওয়া","weather",SKY),inp("Tag (comma দিয়ে)","tags"),
+    h("div",{class:"tools"},h("button",{onclick:()=>wrap("**")},h("b",{},"B")),h("button",{onclick:()=>wrap("*")},h("em",{},"I"))),
+    h("label",{},"লেখা",text),
+    fileBtn("প্রধান ছবি",async f=>{p.image=await small(f,350000);keep();say("ছবি যুক্ত হলো")}),inp("প্রধান ছবির caption","caption"),
+    fileBtn("Album এর ছবি (একাধিক)",async f=>addPhoto(await small(f,300000)),true),photos,
+    pad(d=>act(()=>addPhoto(d),"আঁকা যোগ হলো")),
+    inp("গান/আবৃত্তির link (YouTube বা mp3)","audio"),chk("অধ্যায়ের উপরে রাখো","pin"),chk("মোমের seal দেওয়া চিঠি","seal"),
+    h("div",{class:"tools"},h("button",{class:"main",onclick:()=>save("published")},"প্রকাশ করো"),h("button",{onclick:()=>save("draft")},"খসড়া রাখো"),
+      p.image&&h("button",{onclick:()=>{delete p.image;keep();render()}},"প্রধান ছবি সরাও"),
+      h("button",{onclick:()=>{try{localStorage.removeItem(key)}catch(e){}go("admin")}},"বাতিল"),
+      old&&h("button",{onclick:e=>{if(e.target.dataset.sure)act(async()=>{await DB.delPost(id);go("admin")},"মুছে ফেলা হলো");else{e.target.dataset.sure=1;e.target.textContent="আবার চাপলে মুছে যাবে"}}},"🗑 মুছে ফেলো")),
+    old&&h("details",{},h("summary",{},"🕘 পুরোনো version"),history));
+};
+
+/* extra pages */
+const sheet=(title,...kids)=>h("div",{class:"page"},h("h2",{},title),...kids);
+const listDoc=async k=>(await X.get("site",k))?.list||[];
+function loadLeaflet(){return window.L?Promise.resolve():new Promise((ok,no)=>{document.head.append(h("link",{rel:"stylesheet",href:"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"}));document.head.append(h("script",{src:"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",onload:ok,onerror:no}))})}
+function mapPage(){
+  const box=h("div",{class:"map"}),form=h("div"),stat=h("p",{class:"meta"});
+  const page=sheet("আমার ভ্রমণ মানচিত্র",stat,box,S.admin&&h("p",{class:"meta"},"নতুন pin দিতে map এ tap করো"),form);
+  Promise.all([loadLeaflet(),listDoc("places")]).then(([,pins])=>{
+    if(!box.isConnected)return;const L=window.L,map=L.map(box).setView([23.7,90.35],7),layer=L.layerGroup().addTo(map);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(map);
+    const save=()=>act(async()=>{await X.set("site","places",{list:pins});draw();form.replaceChildren()},"Map save হলো");
+    const edit=pin=>{const v={...pin},f=(label,k,type)=>h("label",{},label,h("input",{type,value:v[k]||"",oninput:e=>v[k]=e.target.value}));
+      form.replaceChildren(f("জায়গার নাম","name"),f("তারিখ","date","date"),f("ছোট নোট","note"),
+        h("label",{},"ভ্রমণের লেখা",h("select",{value:v.post||"",onchange:e=>v.post=e.target.value},h("option",{value:""},"—"),ordered().map(p=>h("option",{value:p.id},p.title)))),
+        h("div",{class:"tools"},h("button",{class:"main",onclick:()=>{if(!v.name)return say("নাম দাও");const i=pins.findIndex(x=>x.id===v.id);if(i<0)pins.push(v);else pins[i]=v;save()}},"Pin রাখো"),
+          h("button",{onclick:()=>{const i=pins.findIndex(x=>x.id===v.id);if(i>=0){pins.splice(i,1);save()}else form.replaceChildren()}},"সরাও")))};
+    function draw(){layer.clearLayers();stat.textContent="ঘুরেছি "+bn(pins.length)+" টা জায়গা";
+      for(const pin of pins){const pop=h("div",{},h("b",{},pin.name),h("div",{},bdate(pin.date)),h("div",{},pin.note||""),pin.post&&h("a",{href:"#p-"+pin.post},"লেখাটা পড়ো"),S.admin&&h("button",{onclick:()=>edit(pin)},"✏️"));
+        L.circleMarker([pin.lat,pin.lng],{radius:9,color:"#8c2f1f",fillOpacity:.8}).bindPopup(pop).addTo(layer)}}
+    draw();if(S.admin)map.on("click",e=>edit({id:uid(),lat:e.latlng.lat,lng:e.latlng.lng}));
+  }).catch(()=>box.textContent="Map আনা যায়নি। Internet দেখে reload দাও।");
+  return page;
+}
+function wallPage(){
+  const items=ordered().flatMap(p=>[safeImg(p.image)&&h("a",{href:"#p-"+p.id},h("figure",{class:"polaroid"},h("img",{src:p.image,alt:p.title}),h("figcaption",{},p.caption||p.title))),...(p.photos||[]).map(x=>h("a",{href:"#p-"+p.id},polaroid(x.id,x.cap||p.title)))]).filter(Boolean);
+  return sheet("ছবির দেয়াল",items.length?h("div",{class:"wall"},items):h("p",{},"এখনো কোনো ছবি নেই।"));
+}
+function shelfPage(){
+  const box=h("div"),v={type:"📚",title:"",note:""};
+  const draw=()=>listDoc("shelf").then(items=>{
+    const put=l=>act(async()=>{await X.set("site","shelf",{list:l});draw()},"Save হলো");
+    box.replaceChildren(...items.map((x,i)=>h("div",{class:"note"},h("b",{},x.type+" "+x.title),h("div",{},x.note),S.admin&&h("button",{onclick:()=>put(items.filter((_,k)=>k!==i))},"মোছো"))));
+    if(S.admin)box.append(h("h3",{},"নতুন যোগ করো"),h("select",{onchange:e=>v.type=e.target.value},h("option",{value:"📚"},"📚 বই"),h("option",{value:"🎬"},"🎬 সিনেমা")),
+      h("input",{placeholder:"নাম",oninput:e=>v.title=e.target.value}),h("input",{placeholder:"ছোট মন্তব্য",oninput:e=>v.note=e.target.value}),h("button",{onclick:()=>v.title?put([{...v},...items]):say("নাম দাও")},"যোগ করো"));
+  },()=>say("তালিকা আনা যায়নি"));
+  draw();return sheet("বই ও সিনেমার তাক",box);
+}
+function aboutPage(){const s=S.settings;return sheet("আমার পরিচয়",safeImg(s.photo)&&h("figure",{class:"polaroid"},h("img",{src:s.photo,alt:"লেখক"}),h("figcaption",{},"")),rich(s.aboutLong||s.about))}
+function yearPage(){
+  const all=ordered(),years=[...new Set(all.map(p=>(p.date||"").slice(0,4)))].sort().reverse();
+  return sheet("বছরের সারাংশ",years.map(y=>{const ps=all.filter(p=>p.date.startsWith(y));return h("div",{},h("h3",{},bn(y)+" সাল"),h("p",{},"মোট লেখা: "+bn(ps.length)),S.chapters.map(c=>{const n=ps.filter(p=>p.chapter===c.id).length;return n?h("div",{},c.name+": "+bn(n)):null}))}),!years.length&&h("p",{},"এখনো কোনো লেখা নেই।"));
+}
+function guestPage(){
+  const v={name:"",title:"",text:""},f=(label,k,tag,max)=>h("label",{},label,h(tag,{maxlength:max,oninput:e=>v[k]=e.target.value}));
+  const list=h("div");
+  const load=()=>S.admin&&X.list("guest").then(g=>list.replaceChildren(h("h3",{},"অপেক্ষায় ("+bn(g.length)+")"),...g.map(x=>h("div",{class:"note"},h("b",{},x.title+" · "+x.name),h("div",{class:"text"},x.text),h("div",{class:"tools"},
+    h("button",{class:"main",onclick:()=>act(async()=>{await DB.savePost({id:"g"+x.id,title:x.title,text:x.text,author:x.name,chapter:S.chapters[0]?.id,date:today(),status:"draft"});await X.del("guest",x.id);go("edit-g"+x.id)},"খসড়ায় নেওয়া হলো")},"নাও"),
+    h("button",{onclick:()=>act(async()=>{await X.del("guest",x.id);load()},"বাদ দেওয়া হলো")},"বাদ দাও"))))),()=>say("আনা যায়নি"));
+  load();
+  const page=sheet("অতিথির পাতা",h("p",{},"তোমার লেখা পাঠাও। পছন্দ হলে খাতায় উঠবে।"),f("নাম","name","input",40),f("শিরোনাম","title","input",100),f("লেখা","text","textarea",5000),
+    h("button",{class:"main",onclick:()=>{if(!v.name.trim()||!v.title.trim()||!v.text.trim())return say("সব ঘর পূরণ করো");act(async()=>{await X.set("guest",uid(),{...v,at:Date.now()});page.querySelectorAll("input,textarea").forEach(e=>e.value="");v.name=v.title=v.text=""},"পাঠানো হলো, ধন্যবাদ")}},"পাঠাও"),list);
+  return page;
+}
+function chapterPage(c){return h("div",{class:"page chapter",style:c.color?"--accent:"+c.color:null},h("div",{class:"tape"}),h("h1",{},c.name),h("p",{},c.intro||""),ordered().filter(p=>p.chapter===c.id).map((p,i)=>row(p,i+1)))}
+
+const toc0=toc;
+toc=function(){
+  const page=toc0(),r=S.posts.find(p=>p.id===store("ribbon")&&p.status==="published");
+  if(r)page.querySelector("h2").after(h("a",{class:"ribbon",href:"#p-"+r.id},"যেখানে থেমেছিলে: "+r.title));
+  page.querySelectorAll("h3").forEach(t=>{const c=S.chapters.find(c=>c.name===t.textContent);if(c){if(c.color)t.style.color=c.color;t.replaceChildren(h("a",{href:"#ch-"+c.id},c.name))}});
+  page.append(h("h3",{},"আরও পাতা"),...[["map","🗺️ ভ্রমণ মানচিত্র"],["wall","📌 ছবির দেয়াল"],["shelf","📚 বই ও সিনেমা"],["year","📅 বছরের সারাংশ"],["about","🖋 আমার পরিচয়"],["guest","✉️ অতিথির পাতা"]].map(([k,n])=>h("a",{class:"row",href:"#"+k},n)));
+  return page;
+};
+const cover0=cover;
+cover=function(){const page=cover0(),img=S.settings.cover;if(safeImg(img))page.querySelector(".orn").replaceWith(h("img",{class:"coverpic",src:img,alt:""}));return page};
+
+const admin0=admin;
+admin=function(){
+  const page=admin0();if(!S.admin)return page;
+  const s=S.settings,put=(patch)=>act(async()=>{await DB.saveSite("settings",{...S.settings,...patch});render()},"Save হলো");
+  let about=s.aboutLong||"";
+  const extra=h("div",{},h("h3",{},"মলাট ও পরিচয়"),fileBtn("মলাটের ছবি বা আঁকা",async f=>put({cover:await small(f,200000)})),s.cover&&h("button",{onclick:()=>put({cover:""})},"মলাটের ছবি সরাও"),
+    fileBtn("তোমার ছবি",async f=>put({photo:await small(f,150000)})),h("label",{},"আমার পরিচয় (বিস্তারিত)",h("textarea",{value:about,oninput:e=>about=e.target.value})),h("button",{onclick:()=>put({aboutLong:about})},"পরিচয় save"),
+    h("h3",{},"অধ্যায়ের রং ও ভূমিকা"),S.chapters.map(c=>{const set=(k,val)=>act(async()=>{await DB.saveSite("chapters",S.chapters.map(x=>x.id===c.id?{...x,[k]:val}:x));render()},"Save হলো");
+      return h("div",{class:"tools"},h("span",{},c.name),h("input",{type:"color",value:c.color||s.accent,onchange:e=>set("color",e.target.value)}),h("input",{value:c.intro||"",placeholder:"ভূমিকা",style:"flex:1;width:120px",onchange:e=>set("intro",e.target.value)}))}),
+    h("div",{class:"tools"},h("button",{onclick:()=>go("guest")},"✉️ অতিথি লেখা"),h("button",{onclick:()=>go("map")},"🗺️ Map"),h("button",{onclick:()=>go("shelf")},"📚 তাক")));
+  page.append(extra);return page;
+};
+
+const render0=render;
+const PAGES={map:mapPage,wall:wallPage,shelf:shelfPage,about:aboutPage,year:yearPage,guest:guestPage};
+render=function(){
+  const r=location.hash.slice(1),c=r.startsWith("ch-")&&S.chapters.find(c=>c.id===r.slice(3));
+  render0();
+  if(PAGES[r]||c)$("#app").replaceChildren(c?chapterPage(c):PAGES[r]());
+  const b=(t,label,fn)=>h("button",{onclick:fn,"aria-label":label,title:label},t);
+  $("#bar").append(b("🔊","পাতার শব্দ",()=>{store("sound",!store("sound"));say(store("sound")?"পাতার শব্দ চালু":"পাতার শব্দ বন্ধ");flipSound()}),b("🌧️","বৃষ্টি",toggleRain),b("🕯️","হারিকেন",()=>{store("lamp",!store("lamp"));document.body.classList.toggle("lamp",!!store("lamp"))}));
+  document.body.classList.toggle("lamp",!!store("lamp"));
+};
+addEventListener("hashchange",()=>{document.querySelector(".modal")?.remove();flipSound()});
 addEventListener("hashchange",()=>{render();scrollTo(0,0)});
 init().then(render,e=>{say("চালু হতে সমস্যা: "+e.message);$("#app").textContent="খাতা খোলা গেল না। Page reload দাও।"});
 </script>
